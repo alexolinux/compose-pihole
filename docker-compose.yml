@@ -42,22 +42,17 @@ services:
       - SYS_TIME
       # Optional, if Pi-hole should get some more processing time
       - SYS_NICE
-  #https://hub.docker.com/r/mvance/unbound
+
   unbound:
-    image: mvance/unbound-rpi:${UNBOUND_VERSION:-latest}
+    build:
+      context: ./unbound
+    image: unbound-local:trixie
     container_name: unbound
     hostname: unbound
     restart: unless-stopped
     networks:
       - pihole
-    ports:
-      - "${DNS_TCP_PORT}:53/tcp"
-      - "${DNS_UDP_PORT}:53/udp"
-    #volumes:
-    # For persisting Unbound's configuration file >>: - './etc-unbound:/etc/unbound'
-    #- "${CONFIG}/unbound:/etc/unbound"
-    cap_add:
-      - NET_ADMIN
+
   #https://github.com/lovelaze/nebula-sync
   nebula-sync:
     image: ghcr.io/lovelaze/nebula-sync:${NEBULA_VERSION:-latest}
@@ -78,6 +73,7 @@ services:
       - CRON=*/15 * * * *
     volumes:
       - "${CONFIG}/nebula-sync:/data"
+
   #https://hub.docker.com/r/jc21/nginx-proxy-manager
   proxymanager:
     image: jc21/nginx-proxy-manager:${PROXYMANAGER_VERSION:-latest}
@@ -94,6 +90,7 @@ services:
       - "${CONFIG}/proxymanager:/data"
       - "${CONFIG}/letsencrypt:/etc/letsencrypt"
     profiles: ["proxy"]
+
   #https://hub.docker.com/r/linuxserver/duckdns
   duckdns:
     image: lscr.io/linuxserver/duckdns:${DUCKDNS_VERSION:-latest}
