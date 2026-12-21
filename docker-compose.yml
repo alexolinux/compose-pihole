@@ -1,3 +1,9 @@
+x-logging: &default-logging
+  driver: local
+  options:
+    max-size: ${LOG_MAX_SIZE:-10m}
+    max-file: ${LOG_MAX_FILE:-3}
+
 services:
   #https://github.com/pi-hole/docker-pi-hole
   pihole:
@@ -5,6 +11,10 @@ services:
     container_name: pihole
     hostname: pihole
     restart: unless-stopped
+    mem_limit: ${PIHOLE_MEM_LIMIT:-256m}
+    mem_reservation: ${PIHOLE_MEM_RESERVATION:-64m}
+    pids_limit: ${PIHOLE_PIDS_LIMIT:-256}
+    logging: *default-logging
     networks:
       - pihole
     depends_on:
@@ -50,6 +60,9 @@ services:
     container_name: unbound
     hostname: unbound
     restart: unless-stopped
+    mem_limit: ${UNBOUND_MEM_LIMIT:-128m}
+    pids_limit: ${UNBOUND_PIDS_LIMIT:-64}
+    logging: *default-logging
     networks:
       - pihole
 
@@ -61,6 +74,10 @@ services:
     restart: unless-stopped
     networks:
       - pihole
+    mem_limit: ${NEBULA_MEM_LIMIT:-64m}
+    cpus: ${NEBULA_CPUS:-0.5}
+    pids_limit: ${NEBULA_PIDS_LIMIT:-32}
+    logging: *default-logging
     environment:
       - TZ=${TZ}
       - PUID=${HOST_UID}
